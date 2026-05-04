@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bibliothèque ISCOM — Accueil</title>
+  <meta name="description" content="Bibliothèque ISCOM : des milliers d'ouvrages à découvrir, emprunter et aimer à Ouagadougou." />
+  <link rel="stylesheet" href="fontawesome/css/all.min.css"
+        onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css'">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body id="accueil">
+
+  <!-- ═══ EN-TÊTE ═══ -->
+  <header id="entete">
+   <div class="container">
+      <img src="images/logo.png" alt="logo" class="picture">
+      <a href="accueil.html" class="logo">
+        <i class="fas fa-book-open-reader"></i>
+        <span>Bibliothèque <em>ISCOM</em></span>
+      </a>
+      <nav id="nav-principal">
+        <a href="accueil.html" class="actif">Accueil</a>
+        <a href="catalogue.html">Catalogue</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="connexion.html" class="btn btn-contour-blanc">Connexion</a>
+        <a href="inscription.html" class="btn btn-or">S'inscrire</a>
+        <button class="menu-toggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ HÉROS ═══ -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-contenu">
+        <span class="tag"><i class="fas fa-star"></i> &nbsp; Bibliothèque numérique &amp; physique — ISCOM Burkina</span>
+        <h1 class="hero-titre">
+          Chaque page<br>est un <em>voyage</em><br>à portée de main
+        </h1>
+        <p class="hero-sous-titre">
+          Découvrez des milliers d'ouvrages soigneusement sélectionnés.
+          Commandez, réservez et explorez des collections uniques.
+        </p>
+        <div class="hero-actions">
+          <a href="catalogue.html" class="btn btn-or">
+            <i class="fas fa-compass"></i>&nbsp; Explorer le catalogue
+          </a>
+          <a href="inscription.html" class="btn btn-contour-blanc">
+            <i class="fas fa-user-plus"></i>&nbsp; Devenir membre
+          </a>
+        </div>
+      </div>
+      <div class="hero-stat">
+        <div class="stat-item">
+          <span class="stat-nombre" data-fin="12500" data-suffixe="">0</span>
+          <span class="stat-libelle">Ouvrages</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-nombre" data-fin="4800" data-suffixe="">0</span>
+          <span class="stat-libelle">Membres</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-nombre" data-fin="38" data-suffixe="">0</span>
+          <span class="stat-libelle">Catégories</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CATÉGORIES ═══ -->
+  <section class="section-pad" style="background: var(--blanc);">
+    <div class="container">
+      <div class="section-titre">
+        <span class="tag">Collections</span>
+        <h2>Parcourez nos rayons</h2>
+        <div class="trait-or"></div>
+        <p>Des sélections pour tous les goûts et tous les âges.</p>
+      </div>
+      <div class="grille-categories">
+        <a href="catalogue.html?cat=Roman" class="carte-categorie">
+          <i class="fas fa-feather-pointed"></i><h3>Romans</h3><p>2 340 titres</p>
+        </a>
+        <a href="catalogue.html?cat=Science" class="carte-categorie">
+          <i class="fas fa-flask"></i><h3>Sciences</h3><p>1 180 titres</p>
+        </a>
+        <a href="catalogue.html?cat=Histoire" class="carte-categorie">
+          <i class="fas fa-landmark"></i><h3>Histoire</h3><p>980 titres</p>
+        </a>
+        <a href="catalogue.html?cat=Web" class="carte-categorie">
+          <i class="fas fa-laptop-code"></i><h3>Informatique / Web</h3><p>860 titres</p>
+        </a>
+        <a href="catalogue.html?cat=Journal" class="carte-categorie">
+          <i class="fas fa-newspaper"></i><h3>Journalisme</h3><p>640 titres</p>
+        </a>
+        <a href="catalogue.html?cat=Art" class="carte-categorie">
+          <i class="fas fa-palette"></i><h3>Art &amp; Design</h3><p>510 titres</p>
+        </a>
+        <a href="catalogue.html?cat=Personnel" class="carte-categorie">
+          <i class="fas fa-user-graduate"></i><h3>Développement personnel</h3><p>420 titres</p>
+        </a>
+        <a href="catalogue.html" class="carte-categorie">
+          <i class="fas fa-ellipsis"></i><h3>Et plus…</h3><p>31 autres genres</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ LIVRES VEDETTES ═══ -->
+  <section class="section-pad">
+    <div class="container">
+      <div class="section-titre">
+        <span class="tag">À la une</span>
+        <h2>Nouveautés &amp; Coups de cœur</h2>
+        <div class="trait-or"></div>
+        <p>Nos bibliothécaires vous recommandent chaque mois leurs meilleures découvertes.</p>
+      </div>
+      <div class="grille-livres" id="livresPopulaires"></div>
+      <div class="text-center" style="margin-top:3rem;">
+        <a href="catalogue.html" class="btn btn-primaire">
+          Voir tout le catalogue &nbsp;<i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CITATION ═══ -->
+  <section class="citation">
+    <div class="container">
+      <blockquote>« Une pièce sans livres est comme un corps sans âme. »</blockquote>
+      <cite>— Marcus Tullius Cicéron</cite>
+    </div>
+  </section>
+
+  <!-- ═══ AVANTAGES ═══ -->
+  <section class="section-pad" style="background: var(--blanc);">
+    <div class="container">
+      <div class="section-titre">
+        <span class="tag">Pourquoi nous rejoindre</span>
+        <h2>La bibliothèque à votre service</h2>
+        <div class="trait-or"></div>
+      </div>
+      <div class="grille-info">
+        <div class="carte-info">
+          <i class="fas fa-shopping-bag"></i>
+          <h3>Commande en ligne</h3>
+          <p>Sélectionnez vos ouvrages et passez commande directement depuis le catalogue.</p>
+        </div>
+        <div class="carte-info">
+          <i class="fas fa-rotate"></i>
+          <h3>Renouvellement en ligne</h3>
+          <p>Prolongez vos emprunts directement depuis votre profil, sans vous déplacer.</p>
+        </div>
+        <div class="carte-info">
+          <i class="fas fa-bell"></i>
+          <h3>Alertes personnalisées</h3>
+          <p>Soyez notifié dès qu'un livre que vous attendez est disponible.</p>
+        </div>
+        <div class="carte-info">
+          <i class="fas fa-users"></i>
+          <h3>Clubs de lecture</h3>
+          <p>Rejoignez nos cercles de lecteurs et participez à des rencontres mensuelles.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PIED DE PAGE ═══ -->
+  <footer id="pied">
+    <div class="container">
+      <div class="pied-grille">
+        <div>
+          <div class="logo" style="margin-bottom:1rem;">
+            <i class="fas fa-book-open-reader"></i>
+            <span>Bibliothèque <em>ISCOM</em></span>
+          </div>
+          <p style="font-size:.9rem;max-width:280px;">
+            Un espace dédié à la connaissance, à la culture et au plaisir de lire.
+            Ouverte à tous, chaque jour de l'année.
+          </p>
+        </div>
+        <div>
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="accueil.html">Accueil</a></li>
+            <li><a href="catalogue.html">Catalogue</a></li>
+            <li><a href="inscription.html">S'inscrire</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Mon compte</h4>
+          <ul>
+            <li><a href="connexion.html">Connexion</a></li>
+            <li><a href="profil.html">Mon profil</a></li>
+            <li><a href="profil.html">Mes commandes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="tel:+22672830505"><i class="fas fa-phone" style="margin-right:.4rem;"></i>+226 72 83 05 05</a></li>
+            <li><a href="mailto:contact@iscom.bf"><i class="fas fa-envelope" style="margin-right:.4rem;"></i>contact@iscom.bf</a></li>
+            <li><i class="fas fa-location-dot" style="margin-right:.4rem;"></i>Rue Cissin, Ouagadougou — ISCOM</li>
+            <li><i class="fas fa-clock" style="margin-right:.4rem;"></i>Lun–Sam : 8h–20h</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pied-bas">
+        <p>© 2025 Bibliothèque ISCOM — Ouagadougou — Tous droits réservés</p>
+        <div class="reseaux">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <!-- Script dynamique pour les stats (animation) -->
+  <script>
+    // Simple animation pour les compteurs
+    function animateStats() {
+      const stats = document.querySelectorAll('.stat-nombre');
+      stats.forEach(stat => {
+        const target = parseInt(stat.getAttribute('data-fin'));
+        let current = 0;
+        const increment = Math.ceil(target / 50);
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            stat.innerText = target.toLocaleString();
+            clearInterval(timer);
+          } else {
+            stat.innerText = current.toLocaleString();
+          }
+        }, 30);
+      });
+    }
+    window.addEventListener('load', animateStats);
+  </script>
+</body>
+</html>
