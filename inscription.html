@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inscription — Bibliothèque ISCOM</title>
+    <meta
+      name="description"
+      content="Inscription à la Bibliothèque ISCOM. Créez votre compte et accédez à des milliers d'ouvrages."
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      /* Style pour les notifications toast */
+      .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #2e7d32;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        z-index: 1000;
+        animation: fadeInOut 3s ease-in-out;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      .toast-notification.error {
+        background: #d32f2f;
+      }
+      .toast-notification.info {
+        background: #1976d2;
+      }
+      @keyframes fadeInOut {
+        0% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        15% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        85% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+      }
+      /* Force mot de passe */
+      .force-faible {
+        background: #e74c3c;
+        width: 25% !important;
+      }
+      .force-moyen {
+        background: #f39c12;
+        width: 50% !important;
+      }
+      .force-fort {
+        background: #27ae60;
+        width: 75% !important;
+      }
+      .force-tresfort {
+        background: #2ecc71;
+        width: 100% !important;
+      }
+
+      /* Layout inscription */
+      .page-auth {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 80vh;
+        padding: 2rem 1rem;
+        background: linear-gradient(135deg, #f5f0ff 0%, #e8e0ff 100%);
+      }
+      .carte-auth {
+        max-width: 580px;
+        width: 100%;
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        padding: 2rem;
+      }
+      .auth-entete {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .auth-entete i {
+        font-size: 3rem;
+        color: #4f46e5;
+        margin-bottom: 1rem;
+      }
+      .auth-entete h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.8rem;
+      }
+      .grille-form-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      @media (max-width: 500px) {
+        .grille-form-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .groupe-champ {
+        margin-bottom: 1.2rem;
+      }
+      .groupe-champ label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #1a3c34;
+      }
+      .groupe-champ input,
+      .groupe-champ select {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        font-family: inherit;
+      }
+      .groupe-champ input:focus,
+      .groupe-champ select:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      }
+      .btn-plein-largeur {
+        width: 100%;
+        display: inline-block;
+        text-align: center;
+      }
+      .btn-primaire {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        padding: 0.9rem 1.5rem;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 1rem;
+      }
+      .btn-primaire:hover {
+        background: #4338ca;
+        transform: translateY(-2px);
+      }
+      .lien-bascule {
+        text-align: center;
+        margin-top: 1.5rem;
+      }
+      .lien-bascule a {
+        color: #4f46e5;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body id="inscription">
+    <header id="entete">
+      <div class="container">
+        <img
+          src="images/logo.png"
+          alt="logo"
+          class="picture"
+          onerror="this.style.display = 'none'"
+        />
+        <a href="index.html" class="logo">
+          <i class="fas fa-book-open-reader"></i>
+          <span>Bibliothèque <em>ISCOM</em></span>
+        </a>
+        <nav id="nav-principal">
+          <a href="index.html">Accueil</a>
+          <a href="catalogue.html">Catalogue</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+        <div class="nav-actions" id="navActions">
+          <!-- Sera rempli par JavaScript selon connexion -->
+        </div>
+      </div>
+    </header>
+
+    <!-- Section hero bleue (comme contact.html) -->
+    <section
+      style="background: #1e3a8a; padding: 3rem 0 2rem; text-align: center"
+    >
+      <div class="container">
+        <span class="tag"
+          ><i class="fas fa-user-plus"></i> &nbsp; Rejoignez-nous</span
+        >
+        <h1
+          style="
+            color: #f5f0e6;
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 0.8rem;
+          "
+        >
+          Créer un compte
+        </h1>
+        <p
+          style="
+            color: rgba(245, 240, 230, 0.75);
+            max-width: 540px;
+            margin: 0 auto;
+          "
+        >
+          Rejoignez la communauté ISCOM et accédez à des milliers d'ouvrages
+        </p>
+      </div>
+    </section>
+
+    <main class="page-auth">
+      <div class="carte-auth">
+        <div class="auth-corps">
+          <form id="form-inscription" novalidate>
+            <div class="grille-form-2">
+              <div class="groupe-champ">
+                <label for="prenom"
+                  >Prénom <span style="color: #c0392b">*</span></label
+                >
+                <input
+                  type="text"
+                  id="prenom"
+                  name="prenom"
+                  placeholder="Votre prénom"
+                  autocomplete="given-name"
+                  required
+                />
+              </div>
+              <div class="groupe-champ">
+                <label for="nom"
+                  >Nom <span style="color: #c0392b">*</span></label
+                >
+                <input
+                  type="text"
+                  id="nom"
+                  name="nom"
+                  placeholder="Votre nom"
+                  autocomplete="family-name"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="groupe-champ">
+              <label for="email"
+                >Adresse e-mail <span style="color: #c0392b">*</span></label
+              >
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="exemple@email.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="groupe-champ">
+              <label for="telephone">Téléphone</label>
+              <input
+                type="tel"
+                id="telephone"
+                name="telephone"
+                placeholder="+226 XX XX XX XX"
+                autocomplete="tel"
+              />
+            </div>
+
+            <div class="grille-form-2">
+              <div class="groupe-champ">
+                <label for="motdepasse"
+                  >Mot de passe <span style="color: #c0392b">*</span></label
+                >
+                <input
+                  type="password"
+                  id="motdepasse"
+                  name="motdepasse"
+                  placeholder="Minimum 8 caractères"
+                  autocomplete="new-password"
+                  required
+                />
+                <div
+                  style="
+                    margin-top: 0.5rem;
+                    height: 4px;
+                    background: #e2e8f0;
+                    border-radius: 4px;
+                    overflow: hidden;
+                  "
+                >
+                  <div
+                    id="force-barre"
+                    style="height: 100%; width: 0; border-radius: 4px"
+                  ></div>
+                </div>
+                <small
+                  id="force-texte"
+                  style="font-size: 0.75rem; color: #5a4a3a"
+                ></small>
+              </div>
+              <div class="groupe-champ">
+                <label for="confirmer"
+                  >Confirmer <span style="color: #c0392b">*</span></label
+                >
+                <input
+                  type="password"
+                  id="confirmer"
+                  name="confirmer"
+                  placeholder="Répétez le mot de passe"
+                  autocomplete="new-password"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="groupe-champ">
+              <label for="type">Type d'adhésion</label>
+              <select id="type" name="type">
+                <option value="standard">
+                  Standard — Gratuit (5 emprunts / mois)
+                </option>
+                <option value="etudiant">
+                  Étudiant — 500 FCFA/mois (10 emprunts)
+                </option>
+                <option value="premium">
+                  Premium — 1 500 FCFA/mois (illimité)
+                </option>
+              </select>
+            </div>
+
+            <div class="groupe-champ">
+              <label
+                style="
+                  display: flex;
+                  align-items: flex-start;
+                  gap: 0.6rem;
+                  cursor: pointer;
+                  font-weight: 400;
+                "
+              >
+                <input
+                  type="checkbox"
+                  name="cgu"
+                  id="cgu"
+                  required
+                  style="margin-top: 0.2rem; accent-color: #4f46e5"
+                />
+                <span
+                  >J'accepte les <a href="#">conditions d'utilisation</a> et la
+                  <a href="#">politique de confidentialité</a>.
+                  <span style="color: #c0392b">*</span></span
+                >
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              class="btn-primaire btn-plein-largeur"
+              style="font-size: 1rem; padding: 0.9rem"
+            >
+              <i class="fas fa-user-check"></i>&nbsp; Créer mon compte
+            </button>
+          </form>
+
+          <div class="lien-bascule">
+            Déjà membre ? <a href="connexion.html">Se connecter</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="pied" style="margin-top: 0; padding: 1.5rem 0">
+      <div class="container">
+        <div class="pied-grille">
+          <div>
+            <div class="logo" style="margin-bottom: 1rem">
+              <i class="fas fa-book-open-reader"></i>
+              <span>Bibliothèque <em>ISCOM</em></span>
+            </div>
+            <p style="font-size: 0.9rem; max-width: 280px">
+              Votre bibliothèque de confiance à Ouagadougou — ISCOM Burkina.
+            </p>
+          </div>
+          <div>
+            <h4>Navigation</h4>
+            <ul>
+              <li><a href="index.html">Accueil</a></li>
+              <li><a href="catalogue.html">Catalogue</a></li>
+              <li><a href="inscription.html">S'inscrire</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Mon compte</h4>
+            <ul id="footerAccountLinks">
+              <li><a href="connexion.html">Connexion</a></li>
+              <li><a href="inscription.html">S'inscrire</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li><a href="tel:+22672830505">+226 72 83 05 05</a></li>
+              <li><a href="mailto:contact@iscom.bf">contact@iscom.bf</a></li>
+              <li>Lun–Sam : 8h–18h</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pied-bas">
+          <p>© 2025 Bibliothèque ISCOM — Ouagadougou</p>
+          <div class="reseaux">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // ==================== FONCTION TOAST ====================
+      function afficherToast(message, type = "success") {
+        const anciensToasts = document.querySelectorAll(".toast-notification");
+        anciensToasts.forEach((toast) => toast.remove());
+
+        const toast = document.createElement("div");
+        toast.className = `toast-notification ${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+          toast.remove();
+        }, 3000);
+      }
+
+      // ==================== GESTION CONNEXION ====================
+      function updateUIBasedOnAuth() {
+        const isLoggedIn =
+          localStorage.getItem("isLoggedIn") === "true" ||
+          sessionStorage.getItem("isLoggedIn") === "true";
+        const userEmail =
+          localStorage.getItem("user_email") ||
+          sessionStorage.getItem("user_email");
+        const footerAccountLinks =
+          document.getElementById("footerAccountLinks");
+        const navActions = document.getElementById("navActions");
+
+        // Si déjà connecté, rediriger vers profil
+        if (isLoggedIn && userEmail) {
+          afficherToast("Vous êtes déjà connecté. Redirection...", "info");
+          setTimeout(() => {
+            window.location.href = "profil.html";
+          }, 1500);
+          return;
+        }
+
+        // Sinon, afficher menu normal (pas de connexion car page inscription)
+        if (navActions) {
+          navActions.innerHTML = `
+          <a href="connexion.html" class="btn btn-contour-blanc">Connexion</a>
+          <button class="menu-toggle" aria-label="Menu" id="menuToggle"><i class="fas fa-bars"></i></button>
+        `;
+        }
+
+        if (footerAccountLinks) {
+          footerAccountLinks.innerHTML = `<li><a href="connexion.html">Connexion</a></li><li><a href="inscription.html">S'inscrire</a></li>`;
+        }
+
+        document.getElementById("menuToggle")?.addEventListener("click", () => {
+          document.getElementById("nav-principal")?.classList.toggle("ouvert");
+        });
+      }
+
+      // ==================== FONCTION FORCE MOT DE PASSE ====================
+      function evaluerForceMotDePasse(mdp) {
+        let score = 0;
+        if (!mdp)
+          return { score: 0, niveau: "", texte: "", couleur: "#e2e8f0" };
+
+        if (mdp.length >= 8) score++;
+        if (mdp.length >= 12) score++;
+        if (/[A-Z]/.test(mdp)) score++;
+        if (/[0-9]/.test(mdp)) score++;
+        if (/[^A-Za-z0-9]/.test(mdp)) score++;
+
+        const niveaux = [
+          {
+            min: 0,
+            classe: "force-faible",
+            texte: "Très faible",
+            couleur: "#e74c3c",
+          },
+          {
+            min: 1,
+            classe: "force-faible",
+            texte: "Faible",
+            couleur: "#e74c3c",
+          },
+          { min: 2, classe: "force-moyen", texte: "Moyen", couleur: "#f39c12" },
+          { min: 3, classe: "force-fort", texte: "Fort", couleur: "#27ae60" },
+          {
+            min: 4,
+            classe: "force-tresfort",
+            texte: "Très fort",
+            couleur: "#2ecc71",
+          },
+          {
+            min: 5,
+            classe: "force-tresfort",
+            texte: "Excellent",
+            couleur: "#2ecc71",
+          },
+        ];
+
+        const niveau =
+          niveaux.find((n) => score <= n.min + 1) ||
+          niveaux[niveaux.length - 1];
+        return {
+          score,
+          niveau: niveau.classe,
+          texte: niveau.texte,
+          couleur: niveau.couleur,
+        };
+      }
+
+      // ==================== VALIDATIONS ====================
+      function estEmailValide(email) {
+        const regex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        return regex.test(email);
+      }
+
+      function estTelephoneValide(tel) {
+        if (!tel) return true;
+        const regex = /^(\+226|0)[0-9\s]{8,12}$/;
+        return regex.test(tel.replace(/\s/g, ""));
+      }
+
+      // ==================== ÉCOUTEUR FORCE MOT DE PASSE ====================
+      const mdpInput = document.getElementById("motdepasse");
+      const forceBarre = document.getElementById("force-barre");
+      const forceTexte = document.getElementById("force-texte");
+
+      if (mdpInput) {
+        mdpInput.addEventListener("input", function () {
+          const force = evaluerForceMotDePasse(this.value);
+          forceBarre.className = force.niveau;
+          forceBarre.style.width = force.score * 20 + "%";
+          forceBarre.style.backgroundColor = force.couleur;
+          forceTexte.textContent = force.texte;
+          forceTexte.style.color = force.couleur;
+        });
+      }
+
+      // ==================== GESTION DU FORMULAIRE ====================
+      document
+        .getElementById("form-inscription")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const prenom = document.getElementById("prenom").value.trim();
+          const nom = document.getElementById("nom").value.trim();
+          const email = document.getElementById("email").value.trim();
+          const telephone = document.getElementById("telephone").value.trim();
+          const motdepasse = document.getElementById("motdepasse").value;
+          const confirmer = document.getElementById("confirmer").value;
+          const typeAdhesion = document.getElementById("type").value;
+          const cgu = document.getElementById("cgu").checked;
+
+          // Validation prénom
+          if (!prenom) {
+            afficherToast("Veuillez saisir votre prénom", "error");
+            return;
+          }
+          if (prenom.length < 2) {
+            afficherToast(
+              "Le prénom doit contenir au moins 2 caractères",
+              "error",
+            );
+            return;
+          }
+
+          // Validation nom
+          if (!nom) {
+            afficherToast("Veuillez saisir votre nom", "error");
+            return;
+          }
+          if (nom.length < 2) {
+            afficherToast(
+              "Le nom doit contenir au moins 2 caractères",
+              "error",
+            );
+            return;
+          }
+
+          // Validation email
+          if (!email) {
+            afficherToast("Veuillez saisir votre adresse email", "error");
+            return;
+          }
+          if (!estEmailValide(email)) {
+            afficherToast("Veuillez saisir une adresse email valide", "error");
+            return;
+          }
+
+          // Validation téléphone (optionnel)
+          if (telephone && !estTelephoneValide(telephone)) {
+            afficherToast(
+              "Format de téléphone invalide. Exemple: +226 XX XX XX XX",
+              "error",
+            );
+            return;
+          }
+
+          // Validation mot de passe
+          if (!motdepasse) {
+            afficherToast("Veuillez saisir un mot de passe", "error");
+            return;
+          }
+          if (motdepasse.length < 6) {
+            afficherToast(
+              "Le mot de passe doit contenir au moins 6 caractères",
+              "error",
+            );
+            return;
+          }
+
+          // Vérification confirmation
+          if (motdepasse !== confirmer) {
+            afficherToast("Les mots de passe ne correspondent pas", "error");
+            return;
+          }
+
+          // Validation force mot de passe (au moins moyen recommandé)
+          const force = evaluerForceMotDePasse(motdepasse);
+          if (force.score < 2) {
+            afficherToast(
+              "Veuillez choisir un mot de passe plus fort",
+              "error",
+            );
+            return;
+          }
+
+          // Validation CGU
+          if (!cgu) {
+            afficherToast(
+              "Vous devez accepter les conditions d'utilisation",
+              "error",
+            );
+            return;
+          }
+
+          // Simulation inscription réussie
+          afficherToast(
+            "Inscription réussie ! Redirection vers la connexion...",
+            "success",
+          );
+
+          // Sauvegarde locale temporaire (simulation)
+          localStorage.setItem("user_email", email);
+          localStorage.setItem("user_nom", nom + " " + prenom);
+
+          setTimeout(() => {
+            window.location.href = "connexion.html";
+          }, 1500);
+        });
+
+      // Initialisation
+      window.addEventListener("DOMContentLoaded", () => {
+        updateUIBasedOnAuth();
+      });
+    </script>
+  </body>
+</html>

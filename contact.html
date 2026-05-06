@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact — Bibliothèque ISCOM</title>
+    <meta
+      name="description"
+      content="Contactez la Bibliothèque ISCOM à Ouagadougou. Nos bibliothécaires sont à votre disposition."
+    />
+    <link
+      rel="stylesheet"
+      href="fontawesome/css/all.min.css"
+      onerror="
+        this.onerror = null;
+        this.href =
+          'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css';
+      "
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      /* Style pour les notifications toast */
+      .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #2e7d32;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        z-index: 1000;
+        animation: fadeInOut 3s ease-in-out;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      .toast-notification.error {
+        background: #d32f2f;
+      }
+      .toast-notification.info {
+        background: #1976d2;
+      }
+      @keyframes fadeInOut {
+        0% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        15% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        85% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+      }
+    </style>
+  </head>
+  <body id="contact">
+    <header id="entete">
+      <div class="container">
+        <img src="images/logo.png" alt="logo" class="picture" />
+        <a href="index.html" class="logo">
+          <i class="fas fa-book-open-reader"></i>
+          <span>Bibliothèque <em>ISCOM</em></span>
+        </a>
+        <nav id="nav-principal">
+          <a href="index.html">Accueil</a>
+          <a href="catalogue.html">Catalogue</a>
+          <a href="contact.html" class="actif">Contact</a>
+        </nav>
+        <div class="nav-actions">
+          <a href="connexion.html" class="btn btn-contour-blanc">Connexion</a>
+          <a href="inscription.html" class="btn btn-or">S'inscrire</a>
+          <button class="menu-toggle" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="fil-ariane">
+      <div class="container">
+        <a href="accueil.html">Accueil</a><span>›</span>Contact
+      </div>
+    </div>
+
+    <!-- CHANGEMENT ICI : background changé de #1a3c34 (vert) à #1e3a8a (bleu) -->
+    <section
+      style="background: #1e3a8a; padding: 4rem 0 3rem; text-align: center"
+    >
+      <div class="container">
+        <span class="tag"
+          ><i class="fas fa-envelope"></i> &nbsp; Nous écrire</span
+        >
+        <h1
+          style="
+            color: #f5f0e6;
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 0.8rem;
+          "
+        >
+          Contactez-nous
+        </h1>
+        <p
+          style="
+            color: rgba(245, 240, 230, 0.75);
+            max-width: 540px;
+            margin: 0 auto;
+          "
+        >
+          Notre équipe de bibliothécaires est à votre disposition pour répondre
+          à toutes vos questions.
+        </p>
+      </div>
+    </section>
+
+    <main>
+      <div class="container contact-layout">
+        <!-- ── INFORMATIONS ── -->
+        <div class="info-contact">
+          <h2>Venez nous rendre visite</h2>
+          <p>
+            Nous sommes ouverts du lundi au samedi. N'hésitez pas à nous appeler
+            ou à passer directement à la bibliothèque.
+          </p>
+
+          <div class="bloc-contact">
+            <div class="icone"><i class="fas fa-location-dot"></i></div>
+            <div>
+              <h4>Adresse</h4>
+              <p>Rue Cissin, Secteur 15<br />Ouagadougou — ISCOM Burkina</p>
+            </div>
+          </div>
+
+          <div class="bloc-contact">
+            <div class="icone"><i class="fas fa-phone"></i></div>
+            <div>
+              <h4>Téléphone</h4>
+              <p>
+                <a href="tel:+22672830505" style="color: #2e7d32"
+                  >+226 72 83 05 05</a
+                >
+              </p>
+            </div>
+          </div>
+
+          <div class="bloc-contact">
+            <div class="icone"><i class="fas fa-envelope"></i></div>
+            <div>
+              <h4>E-mail</h4>
+              <p>
+                <a href="mailto:contact@iscom.bf" style="color: #2e7d32"
+                  >https://iscom-bf.net/</a
+                >
+              </p>
+            </div>
+          </div>
+
+          <div class="bloc-contact">
+            <div class="icone"><i class="fas fa-clock"></i></div>
+            <div>
+              <h4>Horaires d'ouverture</h4>
+              <p>
+                Lundi – Vendredi : 8h00 – 18h00<br />Samedi : 9h00 – 13h00<br />Dimanche
+                : Fermé
+              </p>
+            </div>
+          </div>
+
+          <!-- Carte OSM -->
+          <div
+            style="
+              margin-top: 2rem;
+              border-radius: 16px;
+              overflow: hidden;
+              border: 2px solid #d4c5a9;
+            "
+          >
+            <iframe
+              src="https://www.openstreetmap.org/export/embed.html?bbox=-1.55%2C12.35%2C-1.50%2C12.38&layer=mapnik"
+              width="100%"
+              height="220"
+              style="border: 0"
+              allowfullscreen
+              loading="lazy"
+              title="Localisation Bibliothèque ISCOM"
+            >
+            </iframe>
+          </div>
+
+          <div style="margin-top: 2rem">
+            <h4
+              style="
+                margin-bottom: 1rem;
+                font-size: 0.9rem;
+                color: #5a4a3a;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+              "
+            >
+              Suivez-nous
+            </h4>
+            <div style="display: flex; gap: 1rem">
+              <a href="#" class="btn btn-contour" style="padding: 0.6rem 1rem"
+                ><i class="fab fa-facebook-f"></i
+              ></a>
+              <a href="#" class="btn btn-contour" style="padding: 0.6rem 1rem"
+                ><i class="fab fa-x-twitter"></i
+              ></a>
+              <a href="#" class="btn btn-contour" style="padding: 0.6rem 1rem"
+                ><i class="fab fa-instagram"></i
+              ></a>
+              <a href="#" class="btn btn-contour" style="padding: 0.6rem 1rem"
+                ><i class="fab fa-youtube"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── FORMULAIRE ── -->
+        <div>
+          <div class="carte-contact-form">
+            <h3>
+              <i
+                class="fas fa-paper-plane"
+                style="color: #d4a017; margin-right: 0.6rem"
+              ></i
+              >Envoyez-nous un message
+            </h3>
+
+            <form id="form-contact" novalidate>
+              <div class="grille-form-2">
+                <div class="groupe-champ">
+                  <label for="c-nom"
+                    >Nom complet <span style="color: #c0392b">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="c-nom"
+                    name="nom"
+                    placeholder="Votre nom"
+                    required
+                  />
+                </div>
+                <div class="groupe-champ">
+                  <label for="c-email"
+                    >E-mail <span style="color: #c0392b">*</span></label
+                  >
+                  <input
+                    type="email"
+                    id="c-email"
+                    name="email"
+                    placeholder="email@exemple.com"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="groupe-champ">
+                <label for="c-telephone">Téléphone</label>
+                <input
+                  type="tel"
+                  id="c-telephone"
+                  name="telephone"
+                  placeholder="+226 XX XX XX XX"
+                />
+              </div>
+
+              <div class="groupe-champ">
+                <label for="c-sujet">Sujet</label>
+                <select id="c-sujet" name="sujet">
+                  <option value="">-- Choisissez un sujet --</option>
+                  <option>Demande de renseignement</option>
+                  <option>Inscription / Adhésion</option>
+                  <option>Problème avec une commande</option>
+                  <option>Suggestion d'ouvrage</option>
+                  <option>Partenariat</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+
+              <div class="groupe-champ">
+                <label for="c-message"
+                  >Message <span style="color: #c0392b">*</span></label
+                >
+                <textarea
+                  id="c-message"
+                  name="message"
+                  rows="5"
+                  placeholder="Décrivez votre demande en détail…"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="groupe-champ">
+                <label
+                  style="
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 0.6rem;
+                    cursor: pointer;
+                    font-weight: 400;
+                  "
+                >
+                  <input
+                    type="checkbox"
+                    name="newsletter"
+                    style="margin-top: 0.2rem; accent-color: #2e7d32"
+                  />
+                  Je souhaite recevoir la newsletter mensuelle de la
+                  bibliothèque
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primaire btn-plein-largeur"
+                style="font-size: 1rem; padding: 0.9rem"
+              >
+                <i class="fas fa-paper-plane"></i>&nbsp; Envoyer le message
+              </button>
+            </form>
+          </div>
+
+          <!-- FAQ -->
+          <div
+            style="
+              margin-top: 2rem;
+              background: white;
+              border: 1.5px solid #d4c5a9;
+              border-radius: 16px;
+              padding: 2rem;
+            "
+          >
+            <h3 style="margin-bottom: 1.4rem; font-size: 1.1rem">
+              <i
+                class="fas fa-circle-question"
+                style="color: #d4a017; margin-right: 0.5rem"
+              ></i>
+              Questions fréquentes
+            </h3>
+
+            <details
+              style="
+                margin-bottom: 1rem;
+                border-bottom: 1px solid #d4c5a9;
+                padding-bottom: 1rem;
+              "
+            >
+              <summary
+                style="
+                  cursor: pointer;
+                  font-weight: 600;
+                  font-size: 0.9rem;
+                  color: #1a3c34;
+                "
+              >
+                Comment commander un livre ?
+              </summary>
+              <p style="margin-top: 0.75rem; font-size: 0.9rem; color: #5a4a3a">
+                Inscrivez-vous, trouvez votre ouvrage dans le catalogue, ajustez
+                la quantité avec les boutons + / − puis cliquez sur "Passer
+                commande". Vous devez être connecté.
+              </p>
+            </details>
+
+            <details
+              style="
+                margin-bottom: 1rem;
+                border-bottom: 1px solid #d4c5a9;
+                padding-bottom: 1rem;
+              "
+            >
+              <summary
+                style="
+                  cursor: pointer;
+                  font-weight: 600;
+                  font-size: 0.9rem;
+                  color: #1a3c34;
+                "
+              >
+                La livraison est-elle disponible ?
+              </summary>
+              <p style="margin-top: 0.75rem; font-size: 0.9rem; color: #5a4a3a">
+                La livraison est gratuite à partir de 20 000 FCFA. En dessous,
+                venez récupérer vos ouvrages directement à la bibliothèque.
+              </p>
+            </details>
+
+            <details>
+              <summary
+                style="
+                  cursor: pointer;
+                  font-weight: 600;
+                  font-size: 0.9rem;
+                  color: #1a3c34;
+                "
+              >
+                L'inscription est-elle payante ?
+              </summary>
+              <p style="margin-top: 0.75rem; font-size: 0.9rem; color: #5a4a3a">
+                L'adhésion Standard est entièrement gratuite. Des formules
+                payantes (Étudiant, Premium) offrent davantage d'emprunts
+                simultanés et des avantages exclusifs.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="pied">
+      <div class="container">
+        <div class="pied-grille">
+          <div>
+            <div class="logo" style="margin-bottom: 1rem">
+              <i class="fas fa-book-open-reader"></i>
+              <span>Bibliothèque <em>ISCOM</em></span>
+            </div>
+            <p style="font-size: 0.9rem; max-width: 280px">
+              Votre bibliothèque de confiance à Ouagadougou — ISCOM Burkina.
+            </p>
+          </div>
+          <div>
+            <h4>Navigation</h4>
+            <ul>
+              <li><a href="index.html">Accueil</a></li>
+              <li><a href="catalogue.html">Catalogue</a></li>
+              <li><a href="inscription.html">S'inscrire</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Mon compte</h4>
+            <ul>
+              <li><a href="connexion.html">Connexion</a></li>
+              <li><a href="profil.html">Mon profil</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li><a href="tel:+22672830505">+226 72 83 05 05</a></li>
+              <li><a href="mailto:contact@iscom.bf">contact@iscom.bf</a></li>
+              <li>Lun–Sam : 8h–18h</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pied-bas">
+          <p>© 2025 Bibliothèque ISCOM — Ouagadougou — Tous droits réservés</p>
+          <div class="reseaux">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-x-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // ==================== FONCTION TOAST ====================
+      function afficherToast(message, type = "success") {
+        // Supprimer les toasts existants
+        const anciensToasts = document.querySelectorAll(".toast-notification");
+        anciensToasts.forEach((toast) => toast.remove());
+
+        // Créer le toast
+        const toast = document.createElement("div");
+        toast.className = `toast-notification ${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        // Supprimer après animation
+        setTimeout(() => {
+          toast.remove();
+        }, 3000);
+      }
+
+      // ==================== VALIDATION FORMULAIRE ====================
+      document
+        .getElementById("form-contact")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const nom = document.getElementById("c-nom").value.trim();
+          const email = document.getElementById("c-email").value.trim();
+          const telephone = document.getElementById("c-telephone").value.trim();
+          const sujet = document.getElementById("c-sujet").value;
+          const message = document.getElementById("c-message").value.trim();
+          const newsletter = document.querySelector(
+            'input[name="newsletter"]',
+          ).checked;
+
+          // Validation
+          if (!nom) {
+            afficherToast("Veuillez saisir votre nom complet", "error");
+            return;
+          }
+
+          if (!email) {
+            afficherToast("Veuillez saisir votre adresse email", "error");
+            return;
+          }
+
+          if (!email.includes("@") || !email.includes(".")) {
+            afficherToast("Veuillez saisir une adresse email valide", "error");
+            return;
+          }
+
+          if (!message) {
+            afficherToast("Veuillez saisir votre message", "error");
+            return;
+          }
+
+          if (message.length < 10) {
+            afficherToast(
+              "Votre message est trop court (minimum 10 caractères)",
+              "error",
+            );
+            return;
+          }
+
+          // ==================== FUTUR BACKEND MYSQL ====================
+          // Version commentée pour le vrai backend avec WampServer
+          /*
+      try {
+        const formData = new FormData();
+        formData.append('nom', nom);
+        formData.append('email', email);
+        formData.append('telephone', telephone);
+        formData.append('sujet', sujet);
+        formData.append('message', message);
+        formData.append('newsletter', newsletter);
+
+        const response = await fetch('api/contact.php', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          afficherToast('Message envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.', 'success');
+          document.getElementById('form-contact').reset();
+        } else {
+          afficherToast(data.message || 'Erreur lors de l\'envoi du message', 'error');
+        }
+      } catch (error) {
+        afficherToast('Erreur de connexion au serveur', 'error');
+      }
+      */
+
+          // Simulation temporaire (pour tests sans backend)
+          // À SUPPRIMER quand le backend SQL sera connecté
+          afficherToast(
+            "Message envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.",
+            "success",
+          );
+          document.getElementById("form-contact").reset();
+
+          // Optionnel : enregistrer dans localStorage pour la newsletter
+          if (newsletter) {
+            localStorage.setItem("newsletter_email", email);
+          }
+        });
+    </script>
+  </body>
+</html>

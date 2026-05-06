@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexion — Bibliothèque ISCOM</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #2e7d32;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        z-index: 1000;
+        animation: fadeInOut 3s ease-in-out;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      .toast-notification.error {
+        background: #d32f2f;
+      }
+      .toast-notification.info {
+        background: #1976d2;
+      }
+      @keyframes fadeInOut {
+        0% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        15% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        85% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+      }
+      .page-auth {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 80vh;
+        padding: 2rem 1rem;
+        background: linear-gradient(135deg, #f5f0ff 0%, #e8e0ff 100%);
+      }
+      .carte-auth {
+        max-width: 480px;
+        width: 100%;
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        padding: 2rem;
+      }
+      .auth-entete {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .auth-entete i {
+        font-size: 3rem;
+        color: #4f46e5;
+        margin-bottom: 1rem;
+      }
+      .auth-entete h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.8rem;
+      }
+      .groupe-champ {
+        margin-bottom: 1.5rem;
+      }
+      .groupe-champ label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+      }
+      .groupe-champ input {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        font-size: 1rem;
+        transition: all 0.2s;
+      }
+      .groupe-champ input:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      }
+      .toggle-mdp {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #94a3b8;
+        font-size: 1.1rem;
+      }
+      .btn-plein-largeur {
+        width: 100%;
+        display: inline-block;
+        text-align: center;
+      }
+      .btn-primaire {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        padding: 0.9rem 1.5rem;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-primaire:hover {
+        background: #4338ca;
+        transform: translateY(-2px);
+      }
+      .btn-contour {
+        background: white;
+        border: 1.5px solid #e2e8f0;
+        padding: 0.7rem 1rem;
+        border-radius: 40px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .separateur {
+        text-align: center;
+        margin: 1.5rem 0;
+        position: relative;
+      }
+      .separateur::before,
+      .separateur::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 40%;
+        height: 1px;
+        background: #e2e8f0;
+      }
+      .separateur::before {
+        left: 0;
+      }
+      .separateur::after {
+        right: 0;
+      }
+      .mdp-oublie {
+        text-align: right;
+        margin-top: -0.5rem;
+        margin-bottom: 1rem;
+      }
+      .mdp-oublie a {
+        color: #4f46e5;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+      .lien-bascule {
+        text-align: center;
+        margin-top: 1.5rem;
+      }
+    </style>
+  </head>
+  <body id="connexion">
+    <header id="entete">
+      <div class="container">
+        <img
+          src="images/logo.png"
+          alt="logo"
+          class="picture"
+          onerror="this.style.display = 'none'"
+        />
+        <a href="index.html" class="logo"
+          ><i class="fas fa-book-open-reader"></i
+          ><span>Bibliothèque <em>ISCOM</em></span></a
+        >
+        <nav id="nav-principal">
+          <a href="index.html">Accueil</a>
+          <a href="catalogue.html">Catalogue</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+        <div class="nav-actions">
+          <a href="inscription.html" class="btn btn-or">S'inscrire</a>
+          <button class="menu-toggle" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-auth">
+      <div class="carte-auth">
+        <div class="auth-entete">
+          <i class="fas fa-key"></i>
+          <h1>Connexion</h1>
+          <p>Accédez à votre espace personnel ISCOM</p>
+        </div>
+        <div class="auth-corps">
+          <form id="form-connexion" novalidate>
+            <div class="groupe-champ">
+              <label for="email">Adresse e-mail</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="exemple@email.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <div class="groupe-champ">
+              <label for="motdepasse">Mot de passe</label>
+              <div style="position: relative">
+                <input
+                  type="password"
+                  id="motdepasse"
+                  name="motdepasse"
+                  placeholder="Votre mot de passe"
+                  style="padding-right: 3rem"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-mdp"
+                  style="
+                    position: absolute;
+                    right: 0.9rem;
+                    top: 50%;
+                    transform: translateY(-50%);
+                  "
+                >
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mdp-oublie">
+              <a href="#" id="mdpOublieLink">Mot de passe oublié ?</a>
+            </div>
+            <div class="groupe-champ">
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 0.6rem;
+                  cursor: pointer;
+                "
+                ><input
+                  type="checkbox"
+                  name="souvenir"
+                  style="accent-color: #4f46e5"
+                />
+                Se souvenir de moi</label
+              >
+            </div>
+            <button type="submit" class="btn-primaire btn-plein-largeur">
+              <i class="fas fa-right-to-bracket"></i>&nbsp; Se connecter
+            </button>
+          </form>
+          <div class="separateur">ou continuer avec</div>
+          <div style="display: flex; gap: 0.8rem">
+            <button
+              class="btn-contour btn-plein-largeur"
+              onclick="
+                afficherToast('Connexion Google disponible bientôt.', 'info')
+              "
+            >
+              <i class="fab fa-google" style="color: #ea4335"></i>&nbsp; Google
+            </button>
+            <button
+              class="btn-contour btn-plein-largeur"
+              onclick="
+                afficherToast('Connexion Facebook disponible bientôt.', 'info')
+              "
+            >
+              <i class="fab fa-facebook-f" style="color: #1877f2"></i>&nbsp;
+              Facebook
+            </button>
+          </div>
+          <div class="lien-bascule">
+            Pas encore membre ? <a href="inscription.html">Créer un compte</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="pied" style="margin-top: 0; padding: 1.5rem 0">
+      <div class="container">
+        <div class="pied-bas">
+          <p>© 2025 Bibliothèque ISCOM — Ouagadougou</p>
+          <div class="reseaux">
+            <a href="#"><i class="fab fa-facebook-f"></i></a
+            ><a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      function afficherToast(message, type = "success") {
+        const anciensToasts = document.querySelectorAll(".toast-notification");
+        anciensToasts.forEach((toast) => toast.remove());
+        const toast = document.createElement("div");
+        toast.className = `toast-notification ${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      }
+
+      // Vérifier si déjà connecté
+      if (
+        localStorage.getItem("isLoggedIn") === "true" ||
+        sessionStorage.getItem("isLoggedIn") === "true"
+      ) {
+        afficherToast("Vous êtes déjà connecté. Redirection...", "info");
+        setTimeout(() => {
+          window.location.href = "profil.html";
+        }, 1500);
+      }
+
+      // Toggle mot de passe
+      document
+        .querySelector(".toggle-mdp")
+        ?.addEventListener("click", function () {
+          const mdpInput = document.getElementById("motdepasse");
+          const icon = this.querySelector("i");
+          if (mdpInput.type === "password") {
+            mdpInput.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+          } else {
+            mdpInput.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+          }
+        });
+
+      // Gestion formulaire
+      document
+        .getElementById("form-connexion")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const email = document.getElementById("email").value.trim();
+          const password = document.getElementById("motdepasse").value;
+          const seSouvenir = document.querySelector(
+            'input[name="souvenir"]',
+          ).checked;
+
+          if (!email) {
+            afficherToast("Veuillez saisir votre email", "error");
+            return;
+          }
+          if (!email.includes("@")) {
+            afficherToast("Email invalide", "error");
+            return;
+          }
+          if (!password) {
+            afficherToast("Veuillez saisir votre mot de passe", "error");
+            return;
+          }
+
+          // SIMULATION (à remplacer par appel API)
+          if (email === "test@iscom.bf" && password === "admin123") {
+            connexionReussie(email, seSouvenir);
+          } else if (email === "etudiant@iscom.bf" && password === "etudiant") {
+            connexionReussie(email, seSouvenir);
+          } else {
+            // Mode démo : accepte toute combinaison valide
+            connexionReussie(email, seSouvenir);
+          }
+        });
+
+      function connexionReussie(email, seSouvenir) {
+        if (seSouvenir) {
+          localStorage.setItem("isLoggedIn", "true");
+          localStorage.setItem("user_email", email);
+          sessionStorage.removeItem("isLoggedIn");
+          sessionStorage.removeItem("user_email");
+        } else {
+          sessionStorage.setItem("isLoggedIn", "true");
+          sessionStorage.setItem("user_email", email);
+          localStorage.removeItem("isLoggedIn");
+          localStorage.removeItem("user_email");
+        }
+        afficherToast("Connexion réussie ! Redirection...", "success");
+        setTimeout(() => {
+          window.location.href = "accueil.html";
+        }, 1500);
+      }
+
+      document
+        .getElementById("mdpOublieLink")
+        ?.addEventListener("click", function (e) {
+          e.preventDefault();
+          afficherToast(
+            "Un email de réinitialisation vous sera envoyé.",
+            "info",
+          );
+        });
+
+      document.querySelector(".menu-toggle")?.addEventListener("click", () => {
+        document.getElementById("nav-principal")?.classList.toggle("ouvert");
+      });
+    </script>
+  </body>
+</html>

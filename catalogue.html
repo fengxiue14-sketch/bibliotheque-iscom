@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catalogue — Bibliothèque ISCOM</title>
+    <meta
+      name="description"
+      content="Catalogue des ouvrages disponibles à la Bibliothèque ISCOM. Des milliers de livres à emprunter."
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      /* Style pour les notifications toast */
+      .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #2e7d32;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        z-index: 1000;
+        animation: fadeInOut 3s ease-in-out;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      .toast-notification.error {
+        background: #d32f2f;
+      }
+      .toast-notification.info {
+        background: #1976d2;
+      }
+      @keyframes fadeInOut {
+        0% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        15% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        85% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+      }
+
+      /* Layout catalogue */
+      .catalogue-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 2rem;
+        padding: 2rem 1rem;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      @media (max-width: 768px) {
+        .catalogue-layout {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+      }
+
+      /* Filtres */
+      .filtres {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+      }
+      .filtres h3 {
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+      }
+      .groupe-filtre {
+        margin-bottom: 1.5rem;
+      }
+      .groupe-filtre h4 {
+        font-size: 0.85rem;
+        margin-bottom: 0.6rem;
+        color: #1a3c34;
+      }
+      .option-filtre {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        margin-bottom: 0.4rem;
+        cursor: pointer;
+      }
+      .curseur-prix {
+        width: 100%;
+        margin: 0.5rem 0;
+      }
+      .prix-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        color: #5a4a3a;
+      }
+      .btn-note-filtre {
+        padding: 0.25rem 0.6rem;
+        border-radius: 50px;
+        border: 1.5px solid #e2e8f0;
+        background: white;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-note-filtre.active,
+      .btn-note-filtre:hover {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: white;
+      }
+
+      /* Barre catalogue */
+      .barre-catalogue {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .recherche-bar {
+        display: flex;
+        align-items: center;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 40px;
+        padding: 0.4rem 1rem;
+        gap: 0.5rem;
+      }
+      .recherche-bar input {
+        border: none;
+        outline: none;
+        padding: 0.4rem 0;
+        width: 220px;
+        font-size: 0.85rem;
+      }
+      .tri-select {
+        padding: 0.5rem 1rem;
+        border-radius: 40px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        font-size: 0.85rem;
+      }
+      .resultats {
+        font-size: 0.85rem;
+        color: #5a4a3a;
+      }
+
+      /* Filtres catégorie */
+      .filtres-categorie {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .btn-categorie {
+        padding: 0.4rem 1rem;
+        border-radius: 40px;
+        border: 1.5px solid #e2e8f0;
+        background: white;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-categorie.active,
+      .btn-categorie:hover {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: white;
+      }
+
+      /* Grille livres */
+      .grille-livres {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.5rem;
+      }
+      .carte-livre {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .carte-livre:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+      }
+      .carte-livre-img {
+        position: relative;
+        height: 200px;
+        background: #f5f0e6;
+      }
+      .carte-livre-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .badge-numerique {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #4f46e5;
+        color: white;
+        font-size: 0.65rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+      }
+      .badge-stock-limite {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: #f59e0b;
+        color: white;
+        font-size: 0.65rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+      }
+      .btn-favori {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        cursor: pointer;
+        color: #d32f2f;
+        font-size: 1.1rem;
+        transition: all 0.2s;
+      }
+      .btn-favori.actif {
+        color: #d32f2f;
+        background: white;
+      }
+      .btn-favori i {
+        pointer-events: none;
+      }
+      .carte-livre-corps {
+        padding: 1rem;
+      }
+      .livre-categorie {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #4f46e5;
+        font-weight: 600;
+      }
+      .livre-titre {
+        font-weight: 600;
+        margin: 0.3rem 0;
+        font-size: 1rem;
+      }
+      .livre-auteur {
+        font-size: 0.75rem;
+        color: #5a4a3a;
+        margin-bottom: 0.5rem;
+      }
+      .etoiles {
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+        margin-bottom: 0.5rem;
+      }
+      .etoile {
+        font-size: 0.7rem;
+        color: #d4a017;
+      }
+      .note-texte {
+        font-size: 0.65rem;
+        color: #5a4a3a;
+        margin-left: 0.3rem;
+      }
+      .livre-duree {
+        font-size: 0.7rem;
+        color: #5a4a3a;
+        margin-bottom: 0.8rem;
+      }
+      .livre-bas {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .livre-prix {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #1a3c34;
+      }
+      .btn-carte {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 40px;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-carte:hover {
+        background: #4338ca;
+      }
+
+      /* Panier flottant */
+      .panier-flottant {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 100;
+      }
+      .panier-bouton {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #4f46e5;
+        border: none;
+        color: white;
+        font-size: 1.4rem;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        position: relative;
+      }
+      .panier-compteur {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #d32f2f;
+        color: white;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        font-size: 0.7rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .panier-drawer {
+        position: fixed;
+        top: 0;
+        right: -380px;
+        width: 360px;
+        height: 100vh;
+        background: white;
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+        z-index: 200;
+        transition: right 0.3s ease;
+        display: flex;
+        flex-direction: column;
+      }
+      .panier-drawer.ouvert {
+        right: 0;
+      }
+      .panier-drawer-entete {
+        background: #1a3c34;
+        color: white;
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .panier-drawer-corps {
+        flex: 1;
+        padding: 1rem;
+        overflow-y: auto;
+      }
+      .panier-drawer-pied {
+        padding: 1rem;
+        border-top: 1px solid #e2e8f0;
+      }
+      .panier-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.8rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .panier-item-nom {
+        font-size: 0.85rem;
+        flex: 1;
+      }
+      .panier-qte {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .panier-qte button {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid #e2e8f0;
+        background: white;
+        cursor: pointer;
+      }
+
+      /* Modal */
+      .modal-fond {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 300;
+        visibility: hidden;
+        opacity: 0;
+        transition: all 0.2s;
+      }
+      .modal-fond.ouvert {
+        visibility: visible;
+        opacity: 1;
+      }
+      .modal-corps {
+        background: white;
+        border-radius: 24px;
+        max-width: 900px;
+        width: 90%;
+        max-height: 85vh;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      @media (max-width: 640px) {
+        .modal-corps {
+          grid-template-columns: 1fr;
+        }
+      }
+      .modal-image {
+        background: #f5f0e6;
+        min-height: 300px;
+      }
+      .modal-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .modal-info {
+        padding: 1.5rem;
+      }
+      .modal-fermer {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1.2rem;
+        z-index: 10;
+      }
+      .btn-primaire {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 40px;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+      .btn-plein-largeur {
+        width: 100%;
+      }
+      .fil-ariane {
+        background: #f5f0e6;
+        padding: 0.7rem 0;
+        font-size: 0.8rem;
+      }
+      .fil-ariane a {
+        color: #4f46e5;
+        text-decoration: none;
+      }
+      .fil-ariane span {
+        margin: 0 0.5rem;
+        color: #a0a0a0;
+      }
+      .tag {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+      }
+    </style>
+  </head>
+  <body id="catalogue">
+    <header id="entete">
+      <div class="container">
+        <img
+          src="images/logo.png"
+          alt="logo ISCOM"
+          class="picture"
+          onerror="this.style.display = 'none'"
+        />
+        <a href="accueil.html" class="logo">
+          <i class="fas fa-book-open-reader"></i>
+          <span>Bibliothèque <em>ISCOM</em></span>
+        </a>
+        <nav id="nav-principal">
+          <a href="index.html">Accueil</a>
+          <a href="catalogue.html" class="actif">Catalogue</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+        <div class="nav-actions" id="navActions">
+          <!-- Rempli dynamiquement -->
+        </div>
+      </div>
+    </header>
+
+    <div class="fil-ariane">
+      <div class="container">
+        <a href="index.html">Accueil</a><span>›</span>Catalogue
+      </div>
+    </div>
+
+    <!-- Section hero bleue -->
+    <section
+      style="background: #1e3a8a; padding: 2rem 0 1.5rem; text-align: center"
+    >
+      <div class="container">
+        <span class="tag"
+          ><i class="fas fa-book-open"></i> &nbsp; Notre collection</span
+        >
+        <h1
+          style="
+            color: #f5f0e6;
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin-bottom: 0.5rem;
+          "
+        >
+          Catalogue des ouvrages
+        </h1>
+        <p style="color: rgba(245, 240, 230, 0.75)">
+          Découvrez nos 22 ouvrages soigneusement sélectionnés
+        </p>
+      </div>
+    </section>
+
+    <main>
+      <div class="container catalogue-layout">
+        <aside class="filtres">
+          <h3><i class="fas fa-sliders-h"></i> Filtres</h3>
+
+          <div class="groupe-filtre">
+            <h4>Disponibilité</h4>
+            <label class="option-filtre"
+              ><input type="checkbox" id="filtreDisponible" checked />
+              Disponible</label
+            >
+            <label class="option-filtre"
+              ><input type="checkbox" id="filtreLimite" /> Stock limité (&lt; 5
+              ex.)</label
+            >
+            <label class="option-filtre"
+              ><input type="checkbox" id="filtreNumerique" /> Numérique</label
+            >
+          </div>
+
+          <div class="groupe-filtre">
+            <h4>Langue</h4>
+            <label class="option-filtre"
+              ><input type="checkbox" id="langueFrancais" checked />
+              Français</label
+            >
+            <label class="option-filtre"
+              ><input type="checkbox" id="langueAnglais" checked />
+              Anglais</label
+            >
+            <label class="option-filtre"
+              ><input type="checkbox" id="langueMoore" /> Mooré</label
+            >
+          </div>
+
+          <div class="groupe-filtre">
+            <h4>Note minimale</h4>
+            <div style="display: flex; gap: 0.4rem; margin-bottom: 0.5rem">
+              <button class="btn-note-filtre active" data-note="0">
+                Toutes
+              </button>
+              <button class="btn-note-filtre" data-note="3">3+</button>
+              <button class="btn-note-filtre" data-note="4">4+</button>
+              <button class="btn-note-filtre" data-note="4.5">4.5+</button>
+            </div>
+          </div>
+
+          <div class="groupe-filtre">
+            <h4>Prix max (FCFA)</h4>
+            <input
+              type="range"
+              id="curseurPrix"
+              class="curseur-prix"
+              min="0"
+              max="10000"
+              value="10000"
+              step="250"
+            />
+            <div class="prix-labels">
+              <span>0</span><span id="prixMaxAffiche">10 000 FCFA</span>
+            </div>
+          </div>
+
+          <div class="groupe-filtre">
+            <h4>Durée d'emprunt</h4>
+            <label class="option-filtre"
+              ><input type="checkbox" id="duree14" checked /> 14 jours</label
+            >
+            <label class="option-filtre"
+              ><input type="checkbox" id="duree21" checked /> 21 jours</label
+            >
+            <label class="option-filtre"
+              ><input type="checkbox" id="duree30" checked /> 30 jours</label
+            >
+          </div>
+
+          <button
+            class="btn-primaire btn-plein-largeur"
+            id="btnResetFiltres"
+            style="margin-top: 0.5rem"
+          >
+            <i class="fas fa-rotate-left"></i>&nbsp; Réinitialiser
+          </button>
+        </aside>
+
+        <div>
+          <div class="barre-catalogue">
+            <div>
+              <h2>Tous les ouvrages</h2>
+              <p class="resultats" id="resultatsCount">
+                <i class="fas fa-book"></i>&nbsp; Chargement...
+              </p>
+            </div>
+            <div class="recherche-bar">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                id="rechercheCatalogue"
+                placeholder="Titre, auteur..."
+              />
+            </div>
+            <select id="triSelect" class="tri-select">
+              <option value="pertinence">Trier : Pertinence</option>
+              <option value="titreAsc">Titre A → Z</option>
+              <option value="titreDesc">Titre Z → A</option>
+              <option value="noteDesc">Mieux notés</option>
+              <option value="prixAsc">Prix croissant</option>
+              <option value="prixDesc">Prix décroissant</option>
+            </select>
+          </div>
+
+          <div class="filtres-categorie" id="filtresCategorie"></div>
+          <div class="grille-livres" id="grilleLivres"></div>
+        </div>
+      </div>
+    </main>
+
+    <div class="panier-flottant">
+      <button class="panier-bouton" id="panierBouton" aria-label="Panier">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="panier-compteur" id="panierCompteur" style="display: none"
+          >0</span
+        >
+      </button>
+      <div class="panier-drawer" id="panierDrawer">
+        <div class="panier-drawer-entete">
+          <span><i class="fas fa-shopping-bag"></i> Mon panier</span>
+          <button
+            onclick="fermerPanier()"
+            style="
+              background: none;
+              border: none;
+              color: white;
+              cursor: pointer;
+            "
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="panier-drawer-corps" id="panierCorps">
+          <p style="text-align: center; color: #a0a0a0; padding: 1rem">
+            Aucun ouvrage sélectionné
+          </p>
+        </div>
+        <div class="panier-drawer-pied" id="panierPied" style="display: none">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 0.8rem;
+              font-weight: 700;
+            "
+          >
+            <span>Total</span><span id="panierTotal">0 FCFA</span>
+          </div>
+          <button
+            class="btn-primaire btn-plein-largeur"
+            onclick="validerCommande()"
+          >
+            <i class="fas fa-check"></i>&nbsp; Valider
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-fond" id="modalLivre">
+      <div style="position: relative">
+        <button class="modal-fermer" id="modalFermer">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-corps" id="modalCorps"></div>
+      </div>
+    </div>
+
+    <footer id="pied">
+      <div class="container">
+        <div class="pied-grille">
+          <div>
+            <div class="logo" style="margin-bottom: 1rem">
+              <i class="fas fa-book-open-reader"></i
+              ><span>Bibliothèque <em>ISCOM</em></span>
+            </div>
+            <p style="font-size: 0.88rem; max-width: 280px">
+              Votre bibliothèque universitaire de confiance à Ouagadougou.
+            </p>
+          </div>
+          <div>
+            <h4>Navigation</h4>
+            <ul>
+              <li><a href="index.html">Accueil</a></li>
+              <li><a href="catalogue.html">Catalogue</a></li>
+              <li><a href="inscription.html">S'inscrire</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Mon compte</h4>
+            <ul id="footerAccountLinks">
+              <li><a href="connexion.html">Connexion</a></li>
+              <li><a href="profil.html">Mon profil</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li><a href="tel:+22672830505">+226 72 83 05 05</a></li>
+              <li><a href="mailto:contact@iscom.bf">contact@iscom.bf</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="pied-bas">
+          <p>© 2025 Bibliothèque ISCOM — Ouagadougou — Tous droits réservés</p>
+          <div class="reseaux">
+            <a href="#"><i class="fab fa-facebook-f"></i></a
+            ><a href="#"><i class="fab fa-twitter"></i></a
+            ><a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // ==================== CATALOGUE AVEC IMAGES ====================
+      const catalogue = [
+        {
+          id: 1,
+          titre: "Le Petit Prince",
+          auteur: "Antoine de Saint-Exupéry",
+          categorie: "Roman",
+          langue: "Français",
+          prix: 2500,
+          stock: 12,
+          annee: 1943,
+          disponible: true,
+          numerique: true,
+          note: 4.8,
+          nbAvis: 521,
+          duree: 14,
+          image: "images/le_petit_prince.jpg",
+          description:
+            "Un conte poétique et philosophique qui explore des thèmes comme l'amitié, l'amour et la perte.",
+        },
+        {
+          id: 2,
+          titre: "1984",
+          auteur: "George Orwell",
+          categorie: "Roman",
+          langue: "Français",
+          prix: 3200,
+          stock: 5,
+          annee: 1949,
+          disponible: true,
+          numerique: true,
+          note: 4.7,
+          nbAvis: 893,
+          duree: 14,
+          image: "images/1984.jpg",
+          description:
+            "Un roman dystopique sur la surveillance totalitaire et la manipulation de la vérité.",
+        },
+        {
+          id: 3,
+          titre: "Clean Code",
+          auteur: "Robert C. Martin",
+          categorie: "Informatique",
+          langue: "Anglais",
+          prix: 4500,
+          stock: 3,
+          annee: 2008,
+          disponible: true,
+          numerique: false,
+          note: 4.6,
+          nbAvis: 672,
+          duree: 21,
+          image: "images/clean_code.jpg",
+          description:
+            "Un guide pratique pour écrire du code propre, lisible et maintenable.",
+        },
+        {
+          id: 4,
+          titre: "Histoire du Burkina",
+          auteur: "Joseph Ki-Zerbo",
+          categorie: "Histoire",
+          langue: "Français",
+          prix: 3800,
+          stock: 8,
+          annee: 1972,
+          disponible: true,
+          numerique: false,
+          note: 4.5,
+          nbAvis: 134,
+          duree: 14,
+          image: "images/histoire_burkina.jpg",
+          description:
+            "Une étude approfondie de l'histoire du peuple burkinabé et de ses traditions.",
+        },
+        {
+          id: 5,
+          titre: "Art et Design Africain",
+          auteur: "Pierre Diarra",
+          categorie: "Art",
+          langue: "Français",
+          prix: 2900,
+          stock: 4,
+          annee: 2015,
+          disponible: true,
+          numerique: true,
+          note: 4.2,
+          nbAvis: 67,
+          duree: 14,
+          image: "images/art_design.jpg",
+          description:
+            "Une exploration des mouvements artistiques et du design contemporain en Afrique.",
+        },
+        {
+          id: 6,
+          titre: "Journalisme en ligne",
+          auteur: "Moussa Diallo",
+          categorie: "Journalisme",
+          langue: "Français",
+          prix: 3500,
+          stock: 6,
+          annee: 2020,
+          disponible: true,
+          numerique: true,
+          note: 4.3,
+          nbAvis: 98,
+          duree: 14,
+          image: "images/journalisme_en_ligne.jpg",
+          description:
+            "Les pratiques modernes du journalisme numérique et des réseaux sociaux.",
+        },
+        {
+          id: 7,
+          titre: "Développement personnel",
+          auteur: "Thomas Ouédraogo",
+          categorie: "Personnel",
+          langue: "Mooré",
+          prix: 2200,
+          stock: 15,
+          annee: 1985,
+          disponible: true,
+          numerique: false,
+          note: 3.9,
+          nbAvis: 45,
+          duree: 14,
+          image: "images/developpement_personnel.jpg",
+          description:
+            "Un guide en langue Mooré pour le développement personnel et la réussite.",
+        },
+        {
+          id: 8,
+          titre: "Introduction à l'IA",
+          auteur: "John McCarthy",
+          categorie: "Informatique",
+          langue: "Anglais",
+          prix: 5000,
+          stock: 2,
+          annee: 2022,
+          disponible: true,
+          numerique: true,
+          note: 4.7,
+          nbAvis: 312,
+          duree: 21,
+          image: "images/introduction_ia.jpg",
+          description:
+            "Les fondamentaux de l'intelligence artificielle et ses applications modernes.",
+        },
+        {
+          id: 9,
+          titre: "Les Misérables",
+          auteur: "Victor Hugo",
+          categorie: "Roman",
+          langue: "Français",
+          prix: 4800,
+          stock: 7,
+          annee: 1862,
+          disponible: true,
+          numerique: true,
+          note: 4.9,
+          nbAvis: 1204,
+          duree: 30,
+          image: "images/les_miserables.jpg",
+          description:
+            "Le chef-d'œuvre de Victor Hugo, une fresque sociale et humaine inoubliable.",
+        },
+        {
+          id: 10,
+          titre: "Sciences pour tous",
+          auteur: "Marie Curie",
+          categorie: "Science",
+          langue: "Français",
+          prix: 3100,
+          stock: 9,
+          annee: 1910,
+          disponible: true,
+          numerique: false,
+          note: 4.4,
+          nbAvis: 187,
+          duree: 14,
+          image: "images/sciences_pour_tous.jpg",
+          description:
+            "Une introduction aux sciences naturelles pour le grand public curieux.",
+        },
+        {
+          id: 11,
+          titre: "HTML & CSS",
+          auteur: "Jon Duckett",
+          categorie: "Web",
+          langue: "Anglais",
+          prix: 3000,
+          stock: 10,
+          annee: 2011,
+          disponible: true,
+          numerique: true,
+          note: 4.5,
+          nbAvis: 128,
+          duree: 14,
+          image: "images/HTML&CSS.jpg",
+          description:
+            "Le guide visuel de référence pour apprendre HTML et CSS de zéro à professionnel.",
+        },
+        {
+          id: 12,
+          titre: "JavaScript",
+          auteur: "David Flanagan",
+          categorie: "Web",
+          langue: "Anglais",
+          prix: 3500,
+          stock: 8,
+          annee: 2020,
+          disponible: true,
+          numerique: true,
+          note: 4.6,
+          nbAvis: 245,
+          duree: 21,
+          image: "images/JavaScript.jpg",
+          description:
+            "La référence complète sur JavaScript, le langage incontournable du web.",
+        },
+        {
+          id: 13,
+          titre: "React",
+          auteur: "Adam Freeman",
+          categorie: "Web",
+          langue: "Anglais",
+          prix: 4500,
+          stock: 5,
+          annee: 2021,
+          disponible: true,
+          numerique: true,
+          note: 4.3,
+          nbAvis: 176,
+          duree: 21,
+          image: "images/React.jpg",
+          description:
+            "Maîtrisez React, la bibliothèque JavaScript pour créer des interfaces modernes.",
+        },
+        {
+          id: 14,
+          titre: "Node.js",
+          auteur: "Shelley Powers",
+          categorie: "Web",
+          langue: "Anglais",
+          prix: 5000,
+          stock: 7,
+          annee: 2019,
+          disponible: true,
+          numerique: true,
+          note: 4.4,
+          nbAvis: 143,
+          duree: 21,
+          image: "images/Node.js.jpg",
+          description:
+            "Construisez des applications serveur performantes avec Node.js et JavaScript.",
+        },
+        {
+          id: 15,
+          titre: "Reverend Of Insanity",
+          auteur: "Gu Zhen Ren",
+          categorie: "Fiction",
+          langue: "Anglais",
+          prix: 2000,
+          stock: 15,
+          annee: 2012,
+          disponible: true,
+          numerique: true,
+          note: 4.7,
+          nbAvis: 892,
+          duree: 14,
+          image: "images/ReverendOfInsanity.jpg",
+          description:
+            "Une épopée de fantasy chinoise traduite, avec un protagoniste complexe et anti-héros.",
+        },
+        {
+          id: 16,
+          titre: "Rich Dad Poor Dad",
+          auteur: "Robert Kiyosaki",
+          categorie: "Personnel",
+          langue: "Anglais",
+          prix: 2500,
+          stock: 12,
+          annee: 1997,
+          disponible: true,
+          numerique: true,
+          note: 4.8,
+          nbAvis: 342,
+          duree: 21,
+          image: "images/RichDadPoorDad.jpg",
+          description:
+            "Les leçons financières que les riches enseignent à leurs enfants.",
+        },
+        {
+          id: 17,
+          titre: "Pursuit Of Truth",
+          auteur: "James Allen",
+          categorie: "Personnel",
+          langue: "Anglais",
+          prix: 2800,
+          stock: 9,
+          annee: 2015,
+          disponible: true,
+          numerique: true,
+          note: 4.1,
+          nbAvis: 76,
+          duree: 14,
+          image: "images/PursuitOfTruth.jpg",
+          description:
+            "Une exploration philosophique de la vérité et de la quête de sens.",
+        },
+        {
+          id: 18,
+          titre: "Pour La Science",
+          auteur: "Collectif",
+          categorie: "Science",
+          langue: "Français",
+          prix: 4000,
+          stock: 6,
+          annee: 2023,
+          disponible: true,
+          numerique: true,
+          note: 4.6,
+          nbAvis: 201,
+          duree: 14,
+          image: "images/PourLaScience.jpg",
+          description:
+            "Les dernières avancées scientifiques présentées de manière accessible.",
+        },
+        {
+          id: 19,
+          titre: "Pratique Du Journalisme",
+          auteur: "Éric Lagneau",
+          categorie: "Journalisme",
+          langue: "Français",
+          prix: 4000,
+          stock: 7,
+          annee: 2018,
+          disponible: true,
+          numerique: true,
+          note: 4.2,
+          nbAvis: 89,
+          duree: 14,
+          image: "images/PratiqueDuJournalisme.jpg",
+          description: "Le manuel pratique pour les journalistes en formation.",
+        },
+        {
+          id: 20,
+          titre: "Journalisme Et Communication",
+          auteur: "Yves Agnès",
+          categorie: "Journalisme",
+          langue: "Français",
+          prix: 7000,
+          stock: 6,
+          annee: 2016,
+          disponible: true,
+          numerique: true,
+          note: 4.4,
+          nbAvis: 112,
+          duree: 21,
+          image: "images/JournalismeEtCommunication.png",
+          description:
+            "La relation entre journalisme et communication institutionnelle.",
+        },
+        {
+          id: 21,
+          titre: "Initiation À La Rédaction Web",
+          auteur: "Marie Touzet",
+          categorie: "Journalisme",
+          langue: "Français",
+          prix: 4000,
+          stock: 9,
+          annee: 2020,
+          disponible: true,
+          numerique: true,
+          note: 4.3,
+          nbAvis: 134,
+          duree: 14,
+          image: "images/InitiationÁLaRedactionWeb.jpg",
+          description:
+            "Écrire pour le web : techniques SEO, storytelling digital.",
+        },
+        {
+          id: 22,
+          titre: "Le Journalisme Numérique",
+          auteur: "Nicolas Becquet",
+          categorie: "Journalisme",
+          langue: "Français",
+          prix: 2500,
+          stock: 4,
+          annee: 2019,
+          disponible: true,
+          numerique: true,
+          note: 4.0,
+          nbAvis: 67,
+          duree: 14,
+          image: "images/LeJournalismeNumérique.jpg",
+          description: "Les mutations du journalisme face aux réseaux sociaux.",
+        },
+      ];
+
+      let panier = [];
+      let noteMinimale = 0;
+      let favoris = JSON.parse(localStorage.getItem("favoris") || "[]");
+      const categories = [...new Set(catalogue.map((l) => l.categorie))];
+
+      function afficherToast(message, type = "success") {
+        document
+          .querySelectorAll(".toast-notification")
+          .forEach((t) => t.remove());
+        const toast = document.createElement("div");
+        toast.className = `toast-notification ${type === "error" ? "error" : type === "info" ? "info" : ""}`;
+        toast.innerHTML = `<i class="fas fa-${type === "success" ? "check-circle" : type === "info" ? "info-circle" : "times-circle"}"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      }
+
+      // ==================== GESTION CONNEXION ====================
+      function updateUIBasedOnAuth() {
+        const isLoggedIn =
+          localStorage.getItem("isLoggedIn") === "true" ||
+          sessionStorage.getItem("isLoggedIn") === "true";
+        const footerAccountLinks =
+          document.getElementById("footerAccountLinks");
+        const navActions = document.getElementById("navActions");
+
+        if (isLoggedIn) {
+          navActions.innerHTML = `<a href="profil.html" class="btn btn-contour-blanc"><i class="fas fa-user"></i> Mon compte</a><button id="btnDeconnexionHeader" class="btn btn-or" style="background:#d32f2f;border-color:#d32f2f;"><i class="fas fa-sign-out-alt"></i> Déconnexion</button><button class="menu-toggle" aria-label="Menu" id="menuToggle"><i class="fas fa-bars"></i></button>`;
+          footerAccountLinks.innerHTML = `<li><a href="profil.html">Mon profil</a></li><li><a href="#" id="deconnexionFooter">Déconnexion</a></li>`;
+          document
+            .getElementById("btnDeconnexionHeader")
+            ?.addEventListener("click", deconnecter);
+          document
+            .getElementById("deconnexionFooter")
+            ?.addEventListener("click", deconnecter);
+        } else {
+          navActions.innerHTML = `<a href="connexion.html" class="btn btn-contour-blanc">Connexion</a><a href="inscription.html" class="btn btn-or">S'inscrire</a><button class="menu-toggle" aria-label="Menu" id="menuToggle"><i class="fas fa-bars"></i></button>`;
+          footerAccountLinks.innerHTML = `<li><a href="connexion.html">Connexion</a></li><li><a href="inscription.html">S'inscrire</a></li>`;
+        }
+        document
+          .getElementById("menuToggle")
+          ?.addEventListener("click", () =>
+            document
+              .getElementById("nav-principal")
+              ?.classList.toggle("ouvert"),
+          );
+      }
+
+      function deconnecter() {
+        localStorage.removeItem("isLoggedIn");
+        sessionStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("user_email");
+        sessionStorage.removeItem("user_email");
+        afficherToast("Déconnexion réussie", "info");
+        setTimeout(() => location.reload(), 1000);
+      }
+
+      function obtenirImageContenu(livre) {
+        if (livre.image) {
+          return `<img src="${livre.image}" alt="${livre.titre}" onerror="this.parentElement.innerHTML='<div style=display:flex;align-items:center;justify-content:center;height:200px;background:#4f46e5;color:white;font-size:2rem;>${livre.titre.charAt(0)}</div>'">`;
+        }
+        const couleurs = {
+          Roman: "#4f46e5",
+          Informatique: "#059669",
+          Web: "#dc2626",
+          Histoire: "#d97706",
+          Art: "#ec4899",
+          Journalisme: "#0284c7",
+          Personnel: "#8b5cf6",
+          Science: "#14b8a6",
+          Fiction: "#f59e0b",
+        };
+        const bgColor = couleurs[livre.categorie] || "#6b7280";
+        return `<div style="display:flex;align-items:center;justify-content:center;height:200px;background:${bgColor};color:white;font-size:2rem;">${livre.titre.charAt(0)}</div>`;
+      }
+
+      function renduEtoiles(note) {
+        let html = '<div class="etoiles">';
+        for (let i = 1; i <= 5; i++) {
+          if (i <= Math.floor(note))
+            html += '<i class="fas fa-star etoile active"></i>';
+          else if (i - note < 1)
+            html += '<i class="fas fa-star-half-alt etoile active"></i>';
+          else html += '<i class="far fa-star etoile"></i>';
+        }
+        html += `<span class="note-texte">${note}/5</span></div>`;
+        return html;
+      }
+
+      function estFavori(id) {
+        return favoris.includes(id);
+      }
+      function basculerFavori(id) {
+        if (estFavori(id)) favoris = favoris.filter((f) => f !== id);
+        else favoris.push(id);
+        localStorage.setItem("favoris", JSON.stringify(favoris));
+        afficherLivres();
+      }
+
+      function rendreCarte(livre) {
+        const fav = estFavori(livre.id);
+        return `<div class="carte-livre" data-id="${livre.id}"><div class="carte-livre-img" style="position:relative;">${obtenirImageContenu(livre)}${livre.numerique ? '<span class="badge-numerique">Numérique</span>' : ""}${livre.stock < 5 ? `<span class="badge-stock-limite">⚠ ${livre.stock} ex.</span>` : ""}<button class="btn-favori ${fav ? "actif" : ""}" onclick="basculerFavori(${livre.id})"><i class="${fav ? "fas" : "far"} fa-heart"></i></button></div><div class="carte-livre-corps"><span class="livre-categorie">${livre.categorie}</span><div class="livre-titre">${livre.titre}</div><div class="livre-auteur">${livre.auteur} · ${livre.annee}</div>${renduEtoiles(livre.note)}<div class="livre-duree"><i class="fas fa-clock"></i> ${livre.duree} jours</div><div class="livre-bas"><span class="livre-prix">${livre.prix.toLocaleString()} FCFA</span><div style="display:flex;gap:.4rem;"><button class="btn-carte" onclick="ouvrirModal(${livre.id})"><i class="fas fa-eye"></i> Voir</button><button class="btn-carte" onclick="ajouterAuPanier(${livre.id})"><i class="fas fa-cart-plus"></i> Emprunter</button></div></div></div></div>`;
+      }
+
+      function obtenirLivresFiltres() {
+        let resultats = catalogue;
+        const catActive = document.querySelector(".btn-categorie.active");
+        if (catActive)
+          resultats = resultats.filter(
+            (l) => l.categorie === catActive.dataset.categorie,
+          );
+        if (document.getElementById("filtreDisponible")?.checked)
+          resultats = resultats.filter((l) => l.disponible);
+        if (document.getElementById("filtreLimite")?.checked)
+          resultats = resultats.filter((l) => l.stock < 5);
+        if (document.getElementById("filtreNumerique")?.checked)
+          resultats = resultats.filter((l) => l.numerique);
+        const fr = document.getElementById("langueFrancais")?.checked;
+        const en = document.getElementById("langueAnglais")?.checked;
+        const mo = document.getElementById("langueMoore")?.checked;
+        resultats = resultats.filter(
+          (l) =>
+            (l.langue === "Français" && fr) ||
+            (l.langue === "Anglais" && en) ||
+            (l.langue === "Mooré" && mo),
+        );
+        const prixMax = parseInt(
+          document.getElementById("curseurPrix")?.value || 10000,
+        );
+        resultats = resultats.filter((l) => l.prix <= prixMax);
+        resultats = resultats.filter((l) => l.note >= noteMinimale);
+        const durees = [];
+        if (document.getElementById("duree14")?.checked) durees.push(14);
+        if (document.getElementById("duree21")?.checked) durees.push(21);
+        if (document.getElementById("duree30")?.checked) durees.push(30);
+        if (durees.length > 0)
+          resultats = resultats.filter((l) => durees.includes(l.duree));
+        const terme =
+          document.getElementById("rechercheCatalogue")?.value.toLowerCase() ||
+          "";
+        if (terme)
+          resultats = resultats.filter(
+            (l) =>
+              l.titre.toLowerCase().includes(terme) ||
+              l.auteur.toLowerCase().includes(terme) ||
+              l.categorie.toLowerCase().includes(terme),
+          );
+        return resultats;
+      }
+
+      function trierLivres(livres) {
+        const tri = document.getElementById("triSelect")?.value || "pertinence";
+        switch (tri) {
+          case "titreAsc":
+            return [...livres].sort((a, b) => a.titre.localeCompare(b.titre));
+          case "titreDesc":
+            return [...livres].sort((a, b) => b.titre.localeCompare(a.titre));
+          case "noteDesc":
+            return [...livres].sort((a, b) => b.note - a.note);
+          case "prixAsc":
+            return [...livres].sort((a, b) => a.prix - b.prix);
+          case "prixDesc":
+            return [...livres].sort((a, b) => b.prix - a.prix);
+          default:
+            return livres;
+        }
+      }
+
+      function afficherLivres() {
+        let livres = trierLivres(obtenirLivresFiltres());
+        const conteneur = document.getElementById("grilleLivres");
+        const compteur = document.getElementById("resultatsCount");
+        if (compteur)
+          compteur.innerHTML = `<i class="fas fa-book"></i>&nbsp; ${livres.length} ouvrage(s) trouvé(s)`;
+        if (conteneur)
+          conteneur.innerHTML = livres.length
+            ? livres.map(rendreCarte).join("")
+            : '<div style="text-align:center;padding:3rem;color:#a0a0a0;">Aucun livre ne correspond à vos critères.</div>';
+      }
+
+      function afficherFiltresCategorie() {
+        const conteneur = document.getElementById("filtresCategorie");
+        if (!conteneur) return;
+        conteneur.innerHTML = categories
+          .map(
+            (cat) =>
+              `<button class="btn-categorie" data-categorie="${cat}">${cat}</button>`,
+          )
+          .join("");
+        conteneur.querySelectorAll(".btn-categorie").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll(".btn-categorie")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            afficherLivres();
+          }),
+        );
+      }
+
+      function ajouterAuPanier(id) {
+        const livre = catalogue.find((l) => l.id === id);
+        if (!livre) return;
+        const existant = panier.find((p) => p.id === id);
+        if (existant) existant.qte++;
+        else panier.push({ ...livre, qte: 1 });
+        mettreAJourPanier();
+        afficherToast(`"${livre.titre}" ajouté au panier`, "success");
+      }
+
+      function modifierQte(id, delta) {
+        const index = panier.findIndex((p) => p.id === id);
+        if (index === -1) return;
+        panier[index].qte += delta;
+        if (panier[index].qte <= 0) panier.splice(index, 1);
+        mettreAJourPanier();
+      }
+
+      function mettreAJourPanier() {
+        const total = panier.reduce((s, p) => s + p.prix * p.qte, 0);
+        const nbArticles = panier.reduce((s, p) => s + p.qte, 0);
+        const compteur = document.getElementById("panierCompteur");
+        if (compteur) {
+          compteur.textContent = nbArticles;
+          compteur.style.display = nbArticles > 0 ? "flex" : "none";
+        }
+        const corps = document.getElementById("panierCorps");
+        const pied = document.getElementById("panierPied");
+        if (panier.length === 0) {
+          corps.innerHTML =
+            '<p style="text-align:center;color:#a0a0a0;padding:1rem;">Aucun ouvrage sélectionné</p>';
+          if (pied) pied.style.display = "none";
+        } else {
+          corps.innerHTML = panier
+            .map(
+              (p) =>
+                `<div class="panier-item"><span class="panier-item-nom">${p.titre}</span><div class="panier-qte"><button onclick="modifierQte(${p.id},-1)"><i class="fas fa-minus"></i></button><span style="font-size:.85rem;font-weight:700;min-width:18px;text-align:center;">${p.qte}</span><button onclick="modifierQte(${p.id},1)"><i class="fas fa-plus"></i></button></div><span style="font-size:.78rem;">${(p.prix * p.qte).toLocaleString()} FCFA</span></div>`,
+            )
+            .join("");
+          if (pied) {
+            pied.style.display = "block";
+            document.getElementById("panierTotal").textContent =
+              `${total.toLocaleString()} FCFA`;
+          }
+        }
+      }
+
+      function validerCommande() {
+        if (panier.length === 0) return;
+        afficherToast(
+          "Commande enregistrée ! Rendez-vous en bibliothèque.",
+          "success",
+        );
+        panier = [];
+        mettreAJourPanier();
+        document.getElementById("panierDrawer").classList.remove("ouvert");
+      }
+      function fermerPanier() {
+        document.getElementById("panierDrawer").classList.remove("ouvert");
+      }
+      function ouvrirModal(id) {
+        const livre = catalogue.find((l) => l.id === id);
+        if (!livre) return;
+        const modal = document.getElementById("modalLivre");
+        const corps = document.getElementById("modalCorps");
+        const imgHtml = livre.image
+          ? `<img src="${livre.image}" alt="${livre.titre}" style="width:100%;height:100%;object-fit:cover;min-height:300px;" onerror="this.style.display='none'">`
+          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:5rem;background:#e8e0ff;">📚</div>`;
+        corps.innerHTML = `<div class="modal-image">${imgHtml}</div><div class="modal-info"><span class="livre-categorie">${livre.categorie}</span><h2 style="font-size:1.5rem;margin:.4rem 0;">${livre.titre}</h2><p style="color:#5a4a3a;margin-bottom:1rem;">${livre.auteur} · ${livre.annee}</p>${renduEtoiles(livre.note)}<p style="font-size:.88rem;margin:1rem 0;line-height:1.7;">${livre.description}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.2rem;"><div style="background:#f5f0ff;padding:.8rem;border-radius:10px;"><div style="font-size:.7rem;">Langue</div><div style="font-weight:700;">${livre.langue}</div></div><div style="background:#f5f0ff;padding:.8rem;border-radius:10px;"><div style="font-size:.7rem;">Stock</div><div style="font-weight:700;color:${livre.stock < 5 ? "#f97316" : "#2e7d32"};">${livre.stock} exemplaire(s)</div></div><div style="background:#f5f0ff;padding:.8rem;border-radius:10px;"><div style="font-size:.7rem;">Durée</div><div style="font-weight:700;"><i class="fas fa-clock"></i> ${livre.duree} jours</div></div><div style="background:#f5f0ff;padding:.8rem;border-radius:10px;"><div style="font-size:.7rem;">Format</div><div style="font-weight:700;">${livre.numerique ? "📱 Numérique + Physique" : "📚 Physique"}</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:1.5rem;font-weight:700;">${livre.prix.toLocaleString()} FCFA</span><button class="btn-primaire" onclick="ajouterAuPanier(${livre.id});document.getElementById('modalLivre').classList.remove('ouvert');"><i class="fas fa-cart-plus"></i>&nbsp; Emprunter</button></div></div>`;
+        modal.classList.add("ouvert");
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        updateUIBasedOnAuth();
+        afficherFiltresCategorie();
+        afficherLivres();
+        document
+          .getElementById("panierBouton")
+          .addEventListener("click", () =>
+            document.getElementById("panierDrawer").classList.toggle("ouvert"),
+          );
+        document
+          .getElementById("modalFermer")
+          .addEventListener("click", () =>
+            document.getElementById("modalLivre").classList.remove("ouvert"),
+          );
+        document.getElementById("modalLivre").addEventListener("click", (e) => {
+          if (e.target === document.getElementById("modalLivre"))
+            document.getElementById("modalLivre").classList.remove("ouvert");
+        });
+        [
+          "filtreDisponible",
+          "filtreLimite",
+          "filtreNumerique",
+          "langueFrancais",
+          "langueAnglais",
+          "langueMoore",
+          "duree14",
+          "duree21",
+          "duree30",
+        ].forEach((id) =>
+          document
+            .getElementById(id)
+            ?.addEventListener("change", afficherLivres),
+        );
+        document
+          .getElementById("rechercheCatalogue")
+          ?.addEventListener("input", afficherLivres);
+        document
+          .getElementById("triSelect")
+          ?.addEventListener("change", afficherLivres);
+        document
+          .getElementById("curseurPrix")
+          ?.addEventListener("input", (e) => {
+            document.getElementById("prixMaxAffiche").textContent =
+              parseInt(e.target.value).toLocaleString() + " FCFA";
+            afficherLivres();
+          });
+        document.querySelectorAll(".btn-note-filtre").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll(".btn-note-filtre")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            noteMinimale = parseFloat(btn.dataset.note);
+            afficherLivres();
+          }),
+        );
+        document
+          .getElementById("btnResetFiltres")
+          ?.addEventListener("click", () => {
+            noteMinimale = 0;
+            document.getElementById("curseurPrix").value = 10000;
+            document.getElementById("prixMaxAffiche").textContent =
+              "10 000 FCFA";
+            document.getElementById("filtreDisponible").checked = true;
+            ["filtreLimite", "filtreNumerique"].forEach(
+              (id) => (document.getElementById(id).checked = false),
+            );
+            ["langueFrancais", "langueAnglais"].forEach(
+              (id) => (document.getElementById(id).checked = true),
+            );
+            document.getElementById("langueMoore").checked = false;
+            ["duree14", "duree21", "duree30"].forEach(
+              (id) => (document.getElementById(id).checked = true),
+            );
+            document.getElementById("rechercheCatalogue").value = "";
+            document.getElementById("triSelect").value = "pertinence";
+            document
+              .querySelectorAll(".btn-categorie")
+              .forEach((b) => b.classList.remove("active"));
+            document
+              .querySelectorAll(".btn-note-filtre")
+              .forEach((b, i) =>
+                i === 0
+                  ? b.classList.add("active")
+                  : b.classList.remove("active"),
+              );
+            afficherLivres();
+          });
+        const paramsCat = new URLSearchParams(window.location.search).get(
+          "cat",
+        );
+        if (paramsCat)
+          setTimeout(() => {
+            const btn = document.querySelector(
+              `.btn-categorie[data-categorie="${paramsCat}"]`,
+            );
+            if (btn) btn.click();
+          }, 100);
+      });
+    </script>
+  </body>
+</html>
