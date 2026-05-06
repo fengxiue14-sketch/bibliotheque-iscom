@@ -1,0 +1,7 @@
+Information	      Valeur
+Nom d'utilisateur	 Account if0_41840601
+Nom de la base  	bibiotheque-iscom
+Hôte (host)	      sql300.infinityfree.com
+Port	            3306
+Mot de passe      cVf5e4FT3t5
+Adresse           bibliotheque-iscom.infinityfreeapp.com
